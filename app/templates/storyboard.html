@@ -39,10 +39,23 @@
   <h2 class="menu-title">Storyboard</h2>
   <div class="menu-body">
   {% if frames %}
+  <div class="actions">
+    <div>
+      <a class="btn primary" href="{{ url_for('main.play_tape', storyboard_id=board.id) }}">&#9654; Play tape{% if tape_state == "stale" %} (stale){% endif %}</a>
+      <a class="add-link" href="#add-frame">Add a frame &#8595;</a>
+    </div>
+    <div>
+      <a class="btn quiet" href="{{ url_for('main.shotlist', storyboard_id=board.id) }}">Download shot list (CSV)</a>
+      <a class="btn quiet" href="{{ url_for('main.ai_kit_download', storyboard_id=board.id) }}">Export AI kit</a>
+      <a class="btn quiet" href="{{ url_for('main.import_ai_clips', storyboard_id=board.id) }}">Import AI clips</a>
+      <a class="btn quiet" href="{{ url_for('main.rename_storyboard', storyboard_id=board.id) }}">Rename tape</a>
+      <a class="btn quiet danger" href="{{ url_for('main.delete_storyboard', storyboard_id=board.id) }}">Erase tape</a>
+    </div>
+  </div>
   <div class="reel">
     {% for f in frames %}
     <figure class="shot">
-      <div class="ch">{{ f.channel }}</div>
+      <h3 class="ch">{{ f.channel }}</h3>
       <div class="vf">
         <div class="vf-screen">
           <img src="{{ url_for('main.frame_image', storyboard_id=board.id, filename=f.filename) }}"
@@ -59,43 +72,49 @@
         <span class="vf-corner br" aria-hidden="true"></span>
       </div>
       <figcaption>
+        <p class="status">
+          {% if f.clip_state == "fresh" %}<span class="chip">clip ready</span>{% elif f.clip_state == "stale" %}<span class="chip stale"><strong>STALE</strong> clip stale</span>{% endif %}
+          <span class="chip{% if f.clip_badge == 'ai-stale' %} stale{% endif %}">{% if f.clip_badge == "ai-stale" %}<strong>STALE</strong> {% endif %}<span class="clip-badge">{% if f.clip_badge == "ai" %}AI clip{% elif f.clip_badge == "ai-stale" %}AI clip stale{% else %}procedural{% endif %}</span></span>
+        </p>
         <p>{{ f.scene }}</p>
         <p class="settings">{{ names.camera.get(f.camera, f.camera) }} &middot; {{ names.shot.get(f.shot, f.shot) }} &middot; {{ names.lighting.get(f.lighting, f.lighting) }}{% if f.direction != "none" %} &middot; {{ names.direction[f.direction] }}{% endif %}{% if f.fx != "none" %} &middot; {{ names.fx[f.fx] }}{% endif %}</p>
-        <a href="{{ url_for('main.frame_download', storyboard_id=board.id, filename=f.filename) }}">Download PNG</a>
-        &middot; <a href="{{ url_for('main.delete_frame', storyboard_id=board.id, frame_id=f.id) }}">Erase frame</a>
-        <p class="settings">Move: {{ f.move_name }}{% if not f.move_explicit %} (default){% endif %}{% if f.clip_state == "fresh" %} &middot; clip ready{% elif f.clip_state == "stale" %} &middot; clip stale{% endif %} &middot; <span class="clip-badge">{% if f.clip_badge == "ai" %}AI clip{% elif f.clip_badge == "ai-stale" %}AI clip stale{% else %}procedural{% endif %}</span></p>
-        <form class="clip-form" method="post" action="{{ url_for('main.animate_frame', storyboard_id=board.id, frame_id=f.id) }}">
-          <label for="move-{{ f.id }}" class="sr">Camera move</label>
-          <select class="control" id="move-{{ f.id }}" name="camera_move">
-            <option value="" selected>Keep current</option>
-            {% for m in moves %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}
-          </select>
-          <button class="btn" type="submit"><span class="rec">&#9654;</span> Animate</button>
-          <a href="{{ url_for('main.animate_frame', storyboard_id=board.id, frame_id=f.id) }}">{{ "Play clip" if f.clip_state == "fresh" else "Open" }}</a>
-        </form>
+        <p class="settings">Move: {{ f.move_name }}{% if not f.move_explicit %} (default){% endif %}</p>
+        <div class="card-actions">
+          <form class="clip-form" method="post" action="{{ url_for('main.animate_frame', storyboard_id=board.id, frame_id=f.id) }}">
+            <label for="move-{{ f.id }}" class="sr">Camera move</label>
+            <select class="control" id="move-{{ f.id }}" name="camera_move">
+              <option value="" selected>Keep current</option>
+              {% for m in moves %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}
+            </select>
+            <button class="btn quiet" type="submit"><span class="rec">&#9654;</span> Animate</button>
+          </form>
+          <div class="card-links">
+            <a href="{{ url_for('main.animate_frame', storyboard_id=board.id, frame_id=f.id) }}">{{ "Play clip" if f.clip_state == "fresh" else "Open" }}</a>
+            <a href="{{ url_for('main.frame_download', storyboard_id=board.id, filename=f.filename) }}">Download PNG</a>
+            <a class="btn quiet danger erase" href="{{ url_for('main.delete_frame', storyboard_id=board.id, frame_id=f.id) }}">Erase frame</a>
+          </div>
+        </div>
       </figcaption>
     </figure>
     {% endfor %}
   </div>
-  <div class="actions">
-    <a class="btn" href="{{ url_for('main.play_tape', storyboard_id=board.id) }}">&#9654; Play tape{% if tape_state == "stale" %} (stale){% endif %}</a>
-    <a class="btn" href="{{ url_for('main.shotlist', storyboard_id=board.id) }}">Download shot list (CSV)</a>
-    <a class="btn" href="{{ url_for('main.ai_kit_download', storyboard_id=board.id) }}">Export AI kit</a>
-    <a class="btn" href="{{ url_for('main.import_ai_clips', storyboard_id=board.id) }}">Import AI clips</a>
-    <a class="btn" href="{{ url_for('main.rename_storyboard', storyboard_id=board.id) }}">Rename tape</a>
-    <a class="btn danger" href="{{ url_for('main.delete_storyboard', storyboard_id=board.id) }}">Erase tape</a>
-  </div>
   {% else %}
-  <p>Tape is blank. Add the first frame below.</p>
+  <p>Tape is blank. Start here: describe a scene below, then press REC.</p>
   {% endif %}
   </div>
 </section>
 
-<section class="menu">
+<section class="menu" id="add-frame">
   <h2 class="menu-title">Add frame</h2>
   <div class="menu-body">
     {% if error %}<div class="error" role="alert"><p class="warn-head">!! TRACKING ERROR !!</p><p>{{ error }}</p></div>{% endif %}
     <form method="post" action="{{ url_for('main.add_frame', storyboard_id=board.id) }}">
+      <div class="field stack">
+        <span class="mark" aria-hidden="true">&#9654;</span>
+        <label for="scene">Scene description</label>
+        <textarea class="control" id="scene" name="scene" rows="3" maxlength="{{ max_scene }}" aria-describedby="scene-hint" required>{{ form.scene }}</textarea>
+      </div>
+      <p class="hint" id="scene-hint">Only the scene is required. Everything else has a default.</p>
       {{ select("section", "Section", presets.SECTIONS, form.section) }}
       {{ select("camera", "Camera", presets.CAMERAS, form.camera) }}
       {{ shot_select(form.shot) }}
@@ -111,12 +130,7 @@
           {% for m in moves %}<option value="{{ m.id }}"{% if m.id == form.camera_move %} selected{% endif %}>{{ m.name }}</option>{% endfor %}
         </select>
       </div>
-      <div class="field stack">
-        <span class="mark" aria-hidden="true">&#9654;</span>
-        <label for="scene">Scene description</label>
-        <textarea class="control" id="scene" name="scene" rows="3" maxlength="{{ max_scene }}" required>{{ form.scene }}</textarea>
-      </div>
-      <button class="btn" type="submit"><span class="rec">&#9679;</span> REC</button>
+      <button class="btn {{ 'quiet' if frames else 'primary' }}" type="submit"><span class="rec">&#9679;</span> REC &middot; Add frame</button>
     </form>
   </div>
 </section>

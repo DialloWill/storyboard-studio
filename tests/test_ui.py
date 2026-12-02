@@ -84,7 +84,7 @@ def test_tape_shelf(client, board_id):
 
 def test_buttons_labelled(client, board_id):
     html = client.get(f"/storyboards/{board_id}").data.decode()
-    assert re.search(r'<button class="btn" type="submit"><span class="rec">&#9679;</span> REC</button>', html)
+    assert re.search(r'<button class="btn primary" type="submit"><span class="rec">&#9679;</span> REC &middot; Add frame</button>', html)
 
 
 WARN_HEAD = '<p class="warn-head">!! TRACKING ERROR !!</p>'
