@@ -82,6 +82,7 @@
   textarea.control, input.control { text-transform: none; letter-spacing: 0.04em; }
   textarea.control { resize: vertical; }
   .control:focus { outline: 3px solid var(--black); outline-offset: 1px; }
+  .clip-form select.control:focus { outline: 3px solid var(--yellow); outline-offset: 2px; }
 
   .btn { display: inline-block; margin: 14px 8px 0; padding: 8px 18px; cursor: pointer;
          background: var(--white); color: var(--blue); text-shadow: none;
@@ -89,7 +90,7 @@
          letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none; }
   .btn:hover, .btn:focus-visible { background: var(--yellow); border-color: var(--yellow); }
   .btn .rec { color: var(--red); }
-  .btn.danger { color: var(--red); }
+  .btn.danger { color: #cc0000; border: 3px dashed #cc0000; }
   .btn.danger:hover, .btn.danger:focus-visible { color: var(--black); }
   form.inline { display: inline; max-width: none; }
   form.inline .btn { font: inherit; }
